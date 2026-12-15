@@ -2,7 +2,10 @@
 #include <string>
 
 int main() {
-    std::string a = "Who Chatlax";
-    a.replace(0, 3, "Misha");
+    int a;
+    if (!(std::cin >> a)){
+        std::cout << "wrong";
+    }
+
     std::cout << a;
 }
