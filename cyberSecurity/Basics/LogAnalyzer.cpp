@@ -15,15 +15,6 @@ private:
 public:
     IpStatus(int N, int M, std::string IP) : n(N), m(M), ip(IP) {}
 
-    bool IsApproved() {
-        int count = 0;
-        for (const auto& i : Fail_Logs_N) {
-            if (i == "LOGIN_FAIL") ++count;
-        }
-
-        return count < 3 ? 1 : 0;
-    }
-
     const std::string& GetIP() const {
         return ip;
     }
@@ -39,7 +30,6 @@ public:
     }
 
     void Login(const std::string& state){
-        std::cout << ".";
         Fail_Logs_M.push_back(state);
         Fail_Logs_N.push_back(state);
 
@@ -58,7 +48,7 @@ public:
         }
 
         if (Suspicious) {
-            std::cout << ip << " Is suspicious! \n";
+            std::cout << "IP <" << ip << "> is suspicious! \n";
         }
     }
 
@@ -71,28 +61,28 @@ private:
     std::vector<std::string> False_Logs = {};  
     std::vector<IpStatus> Log_Statuses = {};
 public:
-    void ClearTrueLogs() {
-        True_Logs.clear();
-    }
+    bool IsValidIPv4(const std::string& ip) {
+        int parts = 0;                       
+        std::string::size_type start = 0;   
 
-    void ClearFalseLogs() {
-        False_Logs.clear();
-    }
+        while (true) {
+            auto dot = ip.find('.', start); 
 
-    void ClearAllLogs() {
-        ClearTrueLogs();
-        ClearFalseLogs();
-    }
+            std::string part = ip.substr(start, dot == std::string::npos ? std::string::npos : dot - start);
+            if (part.empty() || part.size() > 3) return false;
+            int value = 0;
+                for (char c : part) {
+                    if (c < '0' || c > '9') return false;
+                    value = value * 10 + (c - '0');
+                }
 
-    void GetTrueLogs() {
-        for (const auto& i : True_Logs) {
-            std::cout << '<' << i << "> Log is valid! \n";
+            if (value > 255) return false;
+
+            ++parts;
+            if (dot == std::string::npos) break;  
+            start = dot + 1;                     
         }
-    }
-    void GetFalseLogs() {
-        for (const auto& i : False_Logs) {
-            std::cout << '<' << i << "> Log is invalid! \n";
-        }
+        return parts == 4;  // ровно четыре части
     }
 
     bool Analyze(const std::string& Log){
@@ -100,17 +90,16 @@ public:
         auto last = Log.rfind(" ");
 
         if (Log.empty() || first == std::string::npos || first != last){
-            False_Logs.push_back(Log);
             return 0;
         }
 
         auto ip = Log.substr(0, first);
         auto state = Log.substr(last + 1, Log.size());
         
-        if (state != "LOGIN_FAIL" && state != "LOGIN_OK"){
-            False_Logs.push_back(Log);
+        if (!IsValidIPv4(ip) || (state != "LOGIN_FAIL" && state != "LOGIN_OK")){
             return 0;
         }
+
 
         IpStatus* target = nullptr;
 
@@ -134,9 +123,14 @@ public:
 
 int main() {
     std::vector <std::string> Logs = {
-        "192.168.1.10 LOGIN_FAIL",
-        "192.168.1.10 LOGIN_FAIL",
-        "192.168.1.10 LOGIN_FAIL",
+        " LOGIN_FAIL",
+        " LOGIN_FAIL",
+        " LOGIN_FAIL",
+        " LOGIN_FAIL",
+        " LOGIN_FAIL",
+        "192.1681.10 LOGIN_FAIL",
+        "1928.1.10 LOGIN_FAIL",
+        "1921.168.1.10 LOGIN_FAIL",
         "192.168.1.15 LOGIN_OK",
         "10.0.0.5 LOGIN_FAIL",
         "10.0.0.5 LOGIN_FAIL",
@@ -154,8 +148,4 @@ int main() {
     for (const auto& i : Logs){
         LogAnalyzer.Analyze(i);
     }
-
-    LogAnalyzer.GetFalseLogs();
-    std::cout << "<---> \n";
-    LogAnalyzer.GetTrueLogs();
 }
