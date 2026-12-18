@@ -3,4 +3,6 @@
 *.obj
 *.pdb
 *.ilk
+*.out
+
 build/
