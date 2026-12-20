@@ -11,7 +11,7 @@ void MetaData::pop(){
 }
 
 void MetaData::ls() {
-    for (const auto& i : data) {
+    for (const auto& i:   data) {
         std::cout << i << " ";
     }
 
