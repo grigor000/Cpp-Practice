@@ -1,25 +1,25 @@
 #include <stdio.h>
-#include <string.h>
 
-void CinArr(char* arr){
-    int i = 0;
-    while (i < 25 && scanf("%c", &arr[i]) == 1 && arr[i] != '\n') {
-        ++i;
+int GetHighest(int *arr) {
+    int tmp = arr[0];
+    for (int i = 0; i < 5; ++i){
+        if (tmp < arr[i]) tmp = arr[i];
     }
-    arr[i] = '\0';
+
+    printf("%d \n", tmp);
+    return tmp;
 }
 
-int main(){
-    char array_1[25];
-    char array_2[25];
-
-    CinArr(array_1);
-    CinArr(array_2);
-
-    if (strncmp(array_1, array_2, 5) != 0) {
-        puts("Not Equal");
-    } else {
-        puts("Equal");
+void GetSecondHighest(int *arr, int num) {
+    int tmp = arr[0];
+    for (int i = 0; i < 5; ++i){
+        if (tmp < arr[i] && arr[i] != num) tmp = arr[i];
     }
-    return 0;
+    printf("%d \n", tmp);
+}
+
+int main() {
+    int arr[5] = {1,2,3,40,5};
+    int n = GetHighest(arr);
+    GetSecondHighest(arr, n);
 }

@@ -14,15 +14,13 @@ void SetMatrixSize(int* a, int* b) {
 }
 
 void PrintMatrix(int matrix[], int a, int b) {
+    int sum = 0;
     for (int i = 0; i < a; i++) {
-        int sum = 0;
-
         for (int j = 0; j < b; j++) {
-            sum += matrix[i * b + j];
+            if (i == j) sum += matrix[i * b + j]; 
         }
-
-        printf("%d \n", sum);
     }
+    printf("%d \n", sum);
 }
 
 int main() {
